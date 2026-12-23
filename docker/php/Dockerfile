@@ -1,5 +1,5 @@
 # Bump this tag for future PHP security releases
-FROM php:8.2.35-fpm-bookworm
+FROM php:8.4.29-fpm-bookworm
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
