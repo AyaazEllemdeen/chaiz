@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'chaiz' => [
+        'token' => env('PARTNER_API_TOKEN'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

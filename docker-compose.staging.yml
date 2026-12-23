@@ -35,11 +35,11 @@ services:
       - comparewarranties-staging-db-volume:/var/lib/mysql
     environment:
       TZ: "Africa/Johannesburg"
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
     networks:
       - comparewarranties-staging-network
     ports:
-      - 3313:3306
+      - "127.0.0.1:3313:3306" # server only, never public
 
 volumes:
   comparewarranties-staging-db-volume:

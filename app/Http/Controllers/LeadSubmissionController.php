@@ -11,8 +11,6 @@ class LeadSubmissionController extends Controller
 {
     public function store(Request $request)
     {
-        Log::info('LeadSubmissionController@store called', $request->all());
-
         $validated = $request->validate([
             'sel-year' => 'required|integer',
             'sel-make' => 'required|string',
@@ -23,8 +21,6 @@ class LeadSubmissionController extends Controller
             'user-name' => 'required|string',
             'user-number' => 'required|string',
         ]);
-
-        Log::info('Validation passed', $validated);
 
         [$firstName, $lastName] = $this->splitName($validated['user-name']);
         $stateCode = strtoupper($validated['user-state']);
@@ -38,9 +34,11 @@ class LeadSubmissionController extends Controller
             // -------------------------------
             // 1. Send to Chaiz Partner Lead API
             // -------------------------------
+            $transactionId = (string) Str::uuid();
+
             $partnerPayload = [
                 'partner' => 'Comparewarranties',
-                'transactionId' => (string) Str::uuid(),
+                'transactionId' => $transactionId,
                 'utmParameters' => 'utm_source=partner&utm_medium=cps&utm_campaign=lead-gen',
                 'lead' => [
                     'email' => $validated['email'],
@@ -56,16 +54,15 @@ class LeadSubmissionController extends Controller
                 ],
             ];
 
-            Log::info('Prepared Partner Lead API payload', $partnerPayload);
-
             $partnerResponse = Http::withHeaders([
-                'Authorization' => 'Bearer ' . env('PARTNER_API_TOKEN'),
+                'Authorization' => 'Bearer ' . config('services.chaiz.token'),
                 'Content-Type' => 'application/json',
             ])->post('https://chaiz-api.azurewebsites.net/api/v2/Partners/Lead', $partnerPayload);
 
+            // Never log the payload or response body: they contain customer details
             Log::info('Partner Lead API response', [
+                'transactionId' => $transactionId,
                 'status' => $partnerResponse->status(),
-                'body' => $partnerResponse->body(),
             ]);
 
             $isDuplicate = stripos($partnerResponse->body(), 'duplicate') !== false;
@@ -79,8 +76,8 @@ class LeadSubmissionController extends Controller
                 $finalMessage = 'Your lead has been successfully submitted.';
             } else {
                 Log::error('Partner Lead API returned an error', [
+                    'transactionId' => $transactionId,
                     'status' => $partnerResponse->status(),
-                    'body' => $partnerResponse->body(),
                 ]);
 
                 return response()->json([
@@ -103,13 +100,13 @@ class LeadSubmissionController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Submission exception occurred', [
+                'exception' => get_class($e),
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to submit lead due to a system error: ' . $e->getMessage(),
+                'message' => 'Failed to submit lead due to a system error.',
                 'destination' => 'System Error',
             ]);
         }

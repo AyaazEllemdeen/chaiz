@@ -33,7 +33,6 @@ class SubmitController extends Controller
         $leadDestination = session('lead_destination', 'Successfully Submitted');
 
         Log::info('Thank you page loaded with destination: ' . $leadDestination);
-        Log::info('Session data:', session()->all());
 
         return view('final', compact('carData', 'leadDestination'));
     }

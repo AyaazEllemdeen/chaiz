@@ -15,16 +15,16 @@ Route::get('/', function () {
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Store lead in database
-Route::post('/lead/store', [LeadController::class, 'submit'])->name('lead.store');
+Route::post('/lead/store', [LeadController::class, 'submit'])->middleware('throttle:lead-forms')->name('lead.store');
 
 // Store car data in session
-Route::post('/store-car-data', [SubmitController::class, 'storeCarData'])->name('store.car.data');
+Route::post('/store-car-data', [SubmitController::class, 'storeCarData'])->middleware('throttle:lead-forms')->name('store.car.data');
 
 // Thank you page
 Route::get('/thank-you', [SubmitController::class, 'submit'])->name('final');
 
 // Legacy routes (if still needed)
-Route::post('/lead-submit', [LeadSubmissionController::class, 'store'])->name('lead.submit');
+Route::post('/lead-submit', [LeadSubmissionController::class, 'store'])->middleware('throttle:lead-forms')->name('lead.submit');
 
 Route::get('/get-lead-destination', function () {
     return response()->json([
